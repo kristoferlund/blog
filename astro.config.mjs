@@ -6,6 +6,6 @@ import tailwind from "@astrojs/tailwind";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://avwrm-5iaaa-aaaal-qdhcq-cai.icp0.io",
+  site: "https://kristoferlund.se",
   integrations: [mdx(), sitemap(), tailwind(), icon()],
 });

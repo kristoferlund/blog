@@ -1,13 +1,17 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import { SITE_TITLE } from "../consts";
+
+const title = `Projects - ${SITE_TITLE}`;
+const description =
+  "Selected projects by Kristofer Lund, including Internet Computer libraries, Web3 authentication tools, attestations, developer tooling, and AI experiments.";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    <BaseHead title={title} description={description} />
   </head>
   <body>
     <Header />
@@ -36,14 +40,12 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
       <p>
         <a href="https://ic-alloy.dev">ic-alloy</a> – A fork of Alloy that supports the Internet Computer (ICP).
-        </a>
       </p>
 
       <p>
         <a href="https://catts.run">C–ATTS</a> – Composite attestations are a new type
-         of attestation combining data from multiple sources to form a unified and 
-         verifiable credential.
-        </a>
+          of attestation combining data from multiple sources to form a unified and 
+          verifiable credential.
       </p>
 
       <p>
@@ -51,8 +53,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
           href="https://github.com/kristoferlund/ic-siws">ic-siws</a> is a project that 
           enables Solana wallet-based authentication for applications on the Internet 
           Computer (IC) platform.
-          </a>
-          </p>
+      </p>
 
       <p>
         <a

@@ -7,6 +7,8 @@ import { getCollection } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
 import { Icon } from "astro-icon/components";
 
+const title = `${SITE_TITLE} - Full Stack App Developer`;
+
 const posts = (await getCollection("blog")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
@@ -15,7 +17,7 @@ const posts = (await getCollection("blog")).sort(
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    <BaseHead title={title} description={SITE_DESCRIPTION} />
   </head>
   <body>
     <Header />
@@ -25,6 +27,7 @@ const posts = (await getCollection("blog")).sort(
       <div class="flex justify-start w-full">
         <img
           src="/kristofer.jpg"
+          alt="Kristofer Lund"
           class="w-32 h-32 mb-5 mt-0 rounded-full border-[1px] border-white mx-auto md:mx-0"
         />
       </div>
