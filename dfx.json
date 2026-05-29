@@ -1,9 +1,0 @@
-{
-  "canisters": {
-    "blog": {
-      "source": ["dist"],
-      "type": "assets",
-      "build": ["pnpm run build"]
-    }
-  }
-}

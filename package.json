@@ -2,7 +2,7 @@
   "name": "blog",
   "type": "module",
   "version": "0.0.1",
-  "description": "The personal blog of Kristofer Lund, built with Astro and hosted on the Internet Computer.",
+  "description": "The personal blog of Kristofer Lund, built with Astro.",
   "author": "Kristofer Lund <kristofer@kristoferlund.se>",
   "repository": {
     "type": "git",
