@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 
-const staticPages = ["/", "/blog/", "/projects/", "/subscription/"];
+const staticPages = ["/", "/blog", "/projects", "/subscription"];
 
 type SitemapUrl = {
   path: string;
@@ -13,7 +13,7 @@ export const GET: APIRoute = async ({ site }) => {
   const urls: SitemapUrl[] = [
     ...staticPages.map((path) => ({ path })),
     ...posts.map((post) => ({
-      path: `/blog/${post.slug}/`,
+      path: `/blog/${post.slug}`,
       lastmod: post.data.updatedDate ?? post.data.pubDate,
     })),
   ];
