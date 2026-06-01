@@ -8,11 +8,11 @@ The agentic shift is coming.
 
 I am not talking about the glamorous or the disruptive version of AI transformation. Not about replacing the marketing department with bots, or pretending that a whole developer organisation can be rebuilt overnight around a swarm of agents.
 
-If you are building software, one of the first serious action items should be to **create a shared memory for the organisation**.
+If you are building software, one of your first action items should be to **create a shared memory for your organisation**.
 
-This shift is more basic, and more useful: it increases the potential of the organisation by establishing a knowledge foundation that everything else can lean on.
+This shift is more basic, and more useful: it increases the potential of your organisation by establishing a knowledge foundation that everything else can lean on.
 
-The knowledge foundation is not a chatbot powered by a folder of old PDF documents. It is not another internal wiki that no one has the energy to update, and that is already out of date by the time someone reads it.
+The knowledge foundation is not a chatbot powered by a folder of old PDF documents. It is not another internal wiki that no one has the energy to update, the wiki that is already out of date by the time someone reads it.
 
 The shared memory has to be a **machine-readable source of truth** that agents can read, write to, reason over, and use as context for the next piece of work.
 
