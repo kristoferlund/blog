@@ -1,0 +1,23 @@
+---
+import { Code } from "astro:components";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Props {
+  file: "manual.rs" | "buttons.rs" | "dialog.rs" | "main.rs";
+  lines: [number, number];
+}
+const { file, lines: [first, last] } = Astro.props;
+// This source snapshot travels with the compiled demo, so builds work offline.
+const revision = "c59e927d88b1ade0fb30c3b64bec168474ce9180";
+const source = readFileSync(join(process.cwd(), "public/demos/confirm/src", file), "utf8").trimEnd().split("\n");
+if (first < 1 || last < first || last > source.length) throw new Error(`Invalid excerpt: ${file}:${first}-${last}`);
+const excerpt = source.slice(first - 1, last);
+const indent = Math.min(...excerpt.filter(line => line.trim()).map(line => line.search(/\S/)));
+const code = excerpt.map(line => line.slice(indent)).join("\n");
+const href = `https://github.com/kristoferlund/ratatui-confirmation-dialog/blob/${revision}/src/${file}#L${first}-L${last}`;
+---
+<figure>
+  <figcaption><a {href}>src/{file}:{first}–{last} ↗</a></figcaption>
+  <Code {code} lang="rust" theme="github-dark" />
+</figure>

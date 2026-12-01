@@ -1,0 +1,40 @@
+---
+interface Props {
+  stage: "manual" | "buttons" | "dialog";
+  title: string;
+}
+const { stage, title } = Astro.props;
+const name = `confirm-${stage}`;
+const src = `/demos/confirm/index.html?stage=${stage}`;
+const keys = ["Tab", "Enter", "y", "n", "Escape"];
+---
+
+<figure class="terminal-demo">
+  <figcaption>{title} <a href={src} target={name}>Restart demo</a></figcaption>
+  <iframe {name} {src} title={title} loading="lazy" height="210"></iframe>
+  <div class="keys" aria-label="On-screen keyboard">
+    <span>Send a key</span>
+    {keys.map(key => <button type="button" data-key={key}>{key === "Escape" ? "Esc" : key}</button>)}
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".terminal-demo [data-key]").forEach(button => {
+    button.addEventListener("click", () => {
+      const frame = button.closest("figure")?.querySelector("iframe");
+      const canvas = frame?.contentDocument?.querySelector("canvas");
+      const key = button.dataset.key;
+      if (canvas && key) canvas.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+  });
+</script>
+
+<style>
+  figure { border: 1px solid #525252; border-radius: .5rem; overflow: hidden; background: #0a0a0a; }
+  figcaption, .keys { margin: 0; padding: .6rem .8rem; background: #1b1b1b; color: #ddd; font: .8rem/1.5 monospace; }
+  figcaption { display: flex; justify-content: space-between; gap: .5rem; }
+  iframe { display: block; width: 100%; border: 0; }
+  .keys { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+  button { padding: .2rem .55rem; background: #292929; border: 1px solid #666; border-radius: .25rem; }
+  button:hover, button:focus-visible { background: #444; }
+</style>
