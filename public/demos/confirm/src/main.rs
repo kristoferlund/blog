@@ -12,7 +12,7 @@ use ratatui::{
 };
 use ratcn::{
     Theme,
-    runtime::{Event, EventResult, FocusState, KeyCode, KeyEvent, PointerShape, Ratcn},
+    runtime::{CellOffset, Event, EventResult, FocusState, KeyCode, KeyEvent, PointerShape, Ratcn},
 };
 
 #[derive(Clone, Copy, PartialEq)]
@@ -27,6 +27,7 @@ enum Msg {
     Paste,
     Cancel,
     Focus(FocusState),
+    MoveDialog(CellOffset),
 }
 
 fn shortcut(key: KeyEvent) -> Option<Msg> {
@@ -44,6 +45,7 @@ struct App {
     stage: Stage,
     manual: manual::Manual,
     focus: FocusState,
+    dialog_offset: CellOffset,
     ui: Ratcn<FocusState, Msg>,
     pending: Option<&'static str>,
     pane: &'static str,
@@ -55,6 +57,7 @@ impl App {
             stage,
             manual: manual::Manual::default(),
             focus: FocusState::default(),
+            dialog_offset: CellOffset::default(),
             ui: Ratcn::new().focus(|focus| focus, Msg::Focus),
             pending: Some("git status"),
             pane: "",
@@ -70,6 +73,7 @@ impl App {
             }
             Msg::Cancel => self.pending = None,
             Msg::Focus(focus) => self.focus = focus,
+            Msg::MoveDialog(offset) => self.dialog_offset = offset,
         }
     }
 }
@@ -108,6 +112,10 @@ impl Demo for App {
     }
 
     fn draw(&mut self, buf: &mut Buffer, area: Rect, theme: &Theme) {
+        let theme = match self.stage {
+            Stage::Dialog => &Theme::nord(),
+            _ => theme,
+        };
         buf.set_style(
             area,
             Style::default().bg(theme.background).fg(theme.foreground),
@@ -126,9 +134,15 @@ impl Demo for App {
                     Stage::Buttons => {
                         buttons::draw(&mut self.ui, &self.focus, buf, panel, text, theme)
                     }
-                    Stage::Dialog => {
-                        dialog::draw(&mut self.ui, &self.focus, buf, panel, text, theme)
-                    }
+                    Stage::Dialog => dialog::draw(
+                        &mut self.ui,
+                        &self.focus,
+                        buf,
+                        area,
+                        text,
+                        theme,
+                        self.dialog_offset,
+                    ),
                 }
                 return;
             }

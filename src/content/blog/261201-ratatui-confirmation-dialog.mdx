@@ -47,19 +47,21 @@ That’s a useful place to stop. This version has a 25-line button module, keeps
 
 In this particular app there’s nothing special about the two rectangles. What I actually want to say is *ask this question about this text, with these two possible answers*. Here’s the whole declaration:
 
-<Snippet file="dialog.rs" lines={[16, 28]} />
+<Snippet file="dialog.rs" lines={[17, 31]} />
 
-<ConfirmationDemo stage="dialog" title="03 / A ratcn dialog with two actions" />
+I used `Theme::nord()` for this version. **Grab the top border, move the dialog, then click Paste in its new spot.** The app stores the offset from `Msg::MoveDialog` and passes it back on the next draw. ratcn keeps the button hit areas lined up as the dialog moves.
 
-Try tabbing to Paste and pressing **`n`**. Paste is highlighted, but the operation cancels. Restart and click Paste: the sample text appears in the pane. That distinction is deliberate. Enter means “activate the focused button”; `n` means “no”, wherever focus happens to be.
+<ConfirmationDemo stage="dialog" title="03 / A draggable dialog in Nord" />
 
-The final dialog module is 29 lines including imports and its function signature. It replaces both the buttons module and the hand-drawn layout. The app still decides what a paste does. In all three versions it holds the text in `pending`; confirming takes it and puts it in the pane, while cancelling drops it. A second keypress has nothing left to paste.
+Restart, tab to Paste and press **`n`**. Paste is highlighted, but the operation cancels. That distinction is deliberate. Enter means “activate the focused button”; `n` means “no”, wherever focus happens to be.
+
+The final dialog module is 32 lines including imports and its function signature. It replaces both the buttons module and the hand-drawn layout. The app still decides what a paste does. In all three versions it holds the text in `pending`; confirming takes it and puts it in the pane, while cancelling drops it. A second keypress has nothing left to paste.
 
 ## The shortcut belongs to the question
 
 The bit I’d keep even if I rewrote the rest is this little mapping:
 
-<Snippet file="main.rs" lines={[32, 41]} />
+<Snippet file="main.rs" lines={[33, 42]} />
 
 While the confirmation is open, the app checks those keys **before** passing other input to the controls. That’s why `n` keeps working when Paste has focus. In a larger app I’d also keep unrelated keys from reaching the pane behind the dialog. No one pressing a key to dismiss a question wants that key typed into their shell.
 
