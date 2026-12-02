@@ -7,9 +7,9 @@ pubDate: "2026-12-01"
 import ConfirmationDemo from "../../components/ConfirmationDemo.astro";
 import Snippet from "../../components/ConfirmationSnippet.astro";
 
-One of my favourite details in [phux](https://github.com/no-phux/phux), a terminal multiplexer for coding agents, is the dialog it shows before a risky paste. If the pasted text includes a line break, the shell might treat it as Enter. That’s a good moment to ask a question. It’s also a good moment to get out of the way if the person at the keyboard already knows the answer.
+Suppose your Ratatui app asks before pasting text into a shell pane. Today the prompt says `Paste? [y/n]`. You want someone with a hand on the mouse to be able to click Paste, and you want someone who’s answered this question a hundred times to keep pressing `y`. Two buttons sound simple until you press down on Paste, change your mind, and release over Cancel. What should happen? Nothing.
 
-In phux you can click a button, tab to it and press Enter, or just press `y`, `n`, or Esc. I maintain [ratcn](https://ratcn.com), the Ratatui component library phux used for this. I wanted to show what the library actually buys you, so I built the same little dialog three times. **All three already work with both keyboard and mouse.** What changes as you go down the page is how much of that behaviour the app has to implement.
+I built that dialog three ways: first by hand in Ratatui, then by replacing just the buttons with components from [ratcn](https://ratcn.com), the library I maintain, and finally by letting a ratcn dialog place the buttons too. You can try the same click or keypress in each version and see exactly which code you get to delete.
 
 The demos run Rust in your browser. The “pane” is a string and the sample paste is `git status`. Nothing reads your clipboard or runs a command. Click inside a terminal to use your keyboard, or tap the keycaps below it. Esc cancels and returns focus to the article.
 
@@ -63,7 +63,7 @@ The bit I’d keep even if I rewrote the rest is this little mapping:
 
 While the confirmation is open, the app checks those keys **before** passing other input to the controls. That’s why `n` keeps working when Paste has focus. In a larger app I’d also keep unrelated keys from reaching the pane behind the dialog. No one pressing a key to dismiss a question wants that key typed into their shell.
 
-[The real phux implementation](https://github.com/no-phux/phux/blob/dc7126f764598fd9765eefcc55eee728bb20526b/crates/phux-tui/src/render/overlay/confirm.rs) holds a command rather than a sample string. It also makes a different choice about initial focus: Enter confirms by default. Both are decisions for the app. A button can tell you it was pressed; only the app knows what it was waiting to do.
+If you’re adding mouse support to an existing app, start with the action your keyboard shortcut already calls. Here, the Paste button emits the same `Msg::Paste` as `y`. Once those paths meet, you can rearrange the buttons or replace the whole dialog without touching the code that writes to the pane.
 
 The [companion repository](https://github.com/kristoferlund/ratatui-confirmation-dialog) has all three versions. To feel how they behave in your own terminal:
 
