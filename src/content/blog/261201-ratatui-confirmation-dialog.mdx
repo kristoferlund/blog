@@ -9,7 +9,7 @@ import Snippet from "../../components/ConfirmationSnippet.astro";
 
 You rename a note from “Trip notes” to “Summer in Stockholm”, then try to leave the editor. Your change hasn’t been saved. The app has a question for you: **Discard unsaved changes?**
 
-If you’re building that editor in Ratatui, a `y/n` prompt gets you pretty far. But someone who’s just clicked away from a note will probably want to click an answer too. How do you add two buttons, make Enter choose the safe default, and keep `y`, `n`, and Esc working the way they always have?
+If you’re building that editor in Ratatui, a `y/n` prompt gets you pretty far. Someone who’s just clicked away from a note will probably want to click an answer too. The buttons can give exactly the same answers as the keys: **Yes** (`y`) discards the edit; **No** (`n`) keeps it.
 
 I built that dialog three ways: first by hand in Ratatui, then by replacing just the buttons with components from [ratcn](https://ratcn.com), the library I maintain, and finally by letting a ratcn dialog place the buttons too. You can try the same click or keypress in each version and see exactly which code you get to delete.
 
@@ -17,7 +17,7 @@ Each demo starts with the same unsaved edit and shows you the resulting title af
 
 ## 1. Draw and wire the dialog by hand
 
-Try changing your mind mid-click: **press down on Discard, slide over to Keep, then release**. The question should stay open. Now click Discard normally. This time the title goes back to “Trip notes”.
+Try changing your mind mid-click: **press down on Yes, slide over to No, then release**. The question should stay open. Now click Yes normally. This time the title goes back to “Trip notes”.
 
 <ConfirmationDemo stage="manual" title="01 / Hand-written Ratatui dialog" />
 
@@ -27,37 +27,37 @@ Drawing this version is straightforward: a Ratatui `Block` for the border, a `Pa
 
 Those `targets` are the rectangles from the most recent draw. On a mouse event I look up the cell in those same rectangles. The down event records a candidate; the up event decides whether it counts as a click:
 
-<Snippet file="manual.rs" lines={[70, 84]} />
+<Snippet file="manual.rs" lines={[69, 83]} />
 
-The [hand-written implementation](https://github.com/kristoferlund/ratatui-confirmation-dialog/blob/76922ecef56fb94a8dae9315dd3e725e9407b730/src/manual.rs) is 90 lines for focus, drawing the buttons, and handling input, plus 21 for the border and layout. Those are whole-file counts in this example, including imports and whitespace. They exclude the shared app and terminal/browser host. Even the manual version gets normalized input events from that host; it doesn’t use ratcn controls.
+The [hand-written implementation](https://github.com/kristoferlund/ratatui-confirmation-dialog/blob/d6a56ddbb4f9116521b7f34bc44d7330fd1a6ffd/src/manual.rs) is 89 lines for focus, drawing the buttons, and handling input, plus 21 for the border and layout. Those are whole-file counts in this example, including imports and whitespace. They exclude the shared app and terminal/browser host. Even the manual version gets normalized input events from that host; it doesn’t use ratcn controls.
 
 ## 2. Keep the layout, replace just the buttons
 
-Let’s say this dialog is already part of your app and you like the way it looks. Keep the border, the prompt and the two rectangles. Instead of painting `[ Keep ]` into a rectangle yourself, tell ratcn that a button lives there.
+Let’s say this dialog is already part of your app and you like the way it looks. Keep the border, the prompt and the two rectangles. Instead of painting `[ No ]` into a rectangle yourself, tell ratcn that a button lives there.
 
-<Snippet file="buttons.rs" lines={[16, 28]} />
+<Snippet file="buttons.rs" lines={[16, 24]} />
 
 <ConfirmationDemo stage="buttons" title="02 / The same layout, with ratcn buttons" />
 
-Keep starts focused, so pressing Enter preserves “Summer in Stockholm”. Restart and try **Tab followed by Enter**. This time you get “Trip notes”. Both presses of Enter go through the same handler. What changed was which button had focus.
+No has focus when the dialog opens, so pressing Enter preserves “Summer in Stockholm”. Restart and try **Tab followed by Enter**. This time you’ve answered Yes and the title goes back to “Trip notes”. Both presses of Enter go through the same handler. What changed was which button had focus.
 
 The application keeps one `Ratcn` runtime across frames and binds it to its `FocusState`. When Tab moves focus, the runtime emits `Msg::Focus` and the app stores the new value. When a button is activated, it emits `Msg::Keep` or `Msg::Discard`. This works for a click too: the declaration already gave the runtime each button’s position. The `pressed` field and the mouse handler from stage one are gone.
 
-That’s a useful place to stop. This version has a 29-line button module, keeps the 21-line layout, and shares the runtime wiring with stage three. You can adopt two controls without handing the library your whole screen.
+That’s a useful place to stop. This version has a 25-line button module, keeps the 21-line layout, and shares the runtime wiring with stage three. You can adopt two controls without handing the library your whole screen.
 
 ## 3. Let the dialog place the actions
 
 In this particular app there’s nothing special about the two rectangles. What I actually want to say is *ask this question about this text, with these two possible answers*. Here’s the whole declaration:
 
-<Snippet file="dialog.rs" lines={[17, 31]} />
+<Snippet file="dialog.rs" lines={[17, 28]} />
 
-I used `Theme::nord()` for this version. **Grab the top border, move the dialog, then click Discard in its new spot.** The app stores the offset from `Msg::MoveDialog` and passes it back on the next draw. ratcn keeps the button hit areas lined up as the dialog moves.
+I used `Theme::nord()` for this version. **Grab the top border, move the dialog, then click Yes in its new spot.** The app stores the offset from `Msg::MoveDialog` and passes it back on the next draw. ratcn keeps the button hit areas lined up as the dialog moves.
 
 <ConfirmationDemo stage="dialog" title="03 / A draggable dialog in Nord" />
 
-Restart, tab to Discard and press **`n`**. Discard is highlighted, but you keep the new title. That distinction is deliberate. Enter means “activate the focused button”; `n` answers the question “Discard unsaved changes?”, wherever focus happens to be.
+Restart, tab to Yes and press **`n`**. You still keep the new title. Enter activates the focused button; `n` always answers No, just as `y` always answers Yes.
 
-The final dialog module is 32 lines including imports and its function signature. It replaces both the buttons module and the hand-drawn layout. Only the editor needs to know what “discard” means: restore the saved title and close the question. Keeping the edit just closes the question.
+The final dialog module is 29 lines including imports and its function signature. It replaces both the buttons module and the hand-drawn layout. Only the editor needs to know what “discard” means: restore the saved title and close the question. Keeping the edit just closes the question.
 
 ## The shortcut belongs to the question
 

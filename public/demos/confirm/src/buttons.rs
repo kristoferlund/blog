@@ -13,17 +13,13 @@ pub fn draw(
     text: &str,
     theme: &Theme,
 ) {
-    let [keep, discard] = layout::paint(buf, panel, text);
+    let [no, yes] = layout::paint(buf, panel, text);
     ui.render_into(buf, panel, focus, theme, |ctx| {
         ctx.component(
-            "keep",
-            Button::new("Keep").secondary().on_press(|| Msg::Keep),
-            keep,
+            "no",
+            Button::new("No").secondary().on_press(|| Msg::Keep),
+            no,
         );
-        ctx.component(
-            "discard",
-            Button::new("Discard").on_press(|| Msg::Discard),
-            discard,
-        );
+        ctx.component("yes", Button::new("Yes").on_press(|| Msg::Discard), yes);
     });
 }

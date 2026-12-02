@@ -9,7 +9,7 @@ interface Props {
 }
 const { file, lines: [first, last] } = Astro.props;
 // This source snapshot travels with the compiled demo, so builds work offline.
-const revision = "76922ecef56fb94a8dae9315dd3e725e9407b730";
+const revision = "d6a56ddbb4f9116521b7f34bc44d7330fd1a6ffd";
 const source = readFileSync(join(process.cwd(), "public/demos/confirm/src", file), "utf8").trimEnd().split("\n");
 if (first < 1 || last < first || last > source.length) throw new Error(`Invalid excerpt: ${file}:${first}-${last}`);
 const excerpt = source.slice(first - 1, last);

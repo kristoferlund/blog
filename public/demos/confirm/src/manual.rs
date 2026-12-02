@@ -34,10 +34,9 @@ pub struct Manual {
 impl Manual {
     pub fn draw(&mut self, buf: &mut Buffer, panel: Rect, text: &str) {
         self.targets = layout::paint(buf, panel, text);
-        for ((action, label), rect) in
-            [(Action::Keep, "[ Keep ]"), (Action::Discard, "[ Discard ]")]
-                .into_iter()
-                .zip(self.targets)
+        for ((action, label), rect) in [(Action::Keep, "[ No ]"), (Action::Discard, "[ Yes ]")]
+            .into_iter()
+            .zip(self.targets)
         {
             let mut style = Style::default();
             if self.focus == action {

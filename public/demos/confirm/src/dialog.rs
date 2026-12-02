@@ -22,11 +22,8 @@ pub fn draw(
             .outer_height(8)
             .offset(offset)
             .on_offset_change(Msg::MoveDialog)
-            .action(
-                "keep",
-                Button::new("Keep").secondary().on_press(|| Msg::Keep),
-            )
-            .action("discard", Button::new("Discard").on_press(|| Msg::Discard));
+            .action("no", Button::new("No").secondary().on_press(|| Msg::Keep))
+            .action("yes", Button::new("Yes").on_press(|| Msg::Discard));
         ctx.component("confirm", dialog, area);
     });
 }
