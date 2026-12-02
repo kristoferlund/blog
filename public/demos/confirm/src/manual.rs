@@ -11,15 +11,15 @@ use crate::{Msg, layout};
 #[derive(Clone, Copy, Default, PartialEq)]
 enum Action {
     #[default]
-    Cancel,
-    Paste,
+    Keep,
+    Discard,
 }
 
 impl Action {
     fn message(self) -> Msg {
         match self {
-            Self::Cancel => Msg::Cancel,
-            Self::Paste => Msg::Paste,
+            Self::Keep => Msg::Keep,
+            Self::Discard => Msg::Discard,
         }
     }
 }
@@ -35,7 +35,7 @@ impl Manual {
     pub fn draw(&mut self, buf: &mut Buffer, panel: Rect, text: &str) {
         self.targets = layout::paint(buf, panel, text);
         for ((action, label), rect) in
-            [(Action::Cancel, "[ Cancel ]"), (Action::Paste, "[ Paste ]")]
+            [(Action::Keep, "[ Keep ]"), (Action::Discard, "[ Discard ]")]
                 .into_iter()
                 .zip(self.targets)
         {
@@ -54,8 +54,8 @@ impl Manual {
         match event {
             Event::Key(key) if key.traversal_step().is_some() => {
                 self.focus = match self.focus {
-                    Action::Cancel => Action::Paste,
-                    Action::Paste => Action::Cancel,
+                    Action::Keep => Action::Discard,
+                    Action::Discard => Action::Keep,
                 };
             }
             Event::Key(key) if key.code == KeyCode::Enter => return Some(self.focus.message()),
@@ -64,7 +64,7 @@ impl Manual {
                 let hit = self
                     .targets
                     .iter()
-                    .zip([Action::Cancel, Action::Paste])
+                    .zip([Action::Keep, Action::Discard])
                     .find(|(rect, _)| rect.contains(cell))
                     .map(|(_, action)| action);
                 match mouse.kind {

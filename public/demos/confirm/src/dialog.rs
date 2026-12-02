@@ -16,17 +16,17 @@ pub fn draw(
 ) {
     ui.render_into(buf, area, focus, theme, |ctx| {
         let dialog = Dialog::new()
-            .title("Paste into pane?")
+            .title("Discard unsaved changes?")
             .description(text)
             .outer_width(38)
-            .outer_height(7)
+            .outer_height(8)
             .offset(offset)
             .on_offset_change(Msg::MoveDialog)
             .action(
-                "cancel",
-                Button::new("Cancel").secondary().on_press(|| Msg::Cancel),
+                "keep",
+                Button::new("Keep").secondary().on_press(|| Msg::Keep),
             )
-            .action("paste", Button::new("Paste").on_press(|| Msg::Paste));
+            .action("discard", Button::new("Discard").on_press(|| Msg::Discard));
         ctx.component("confirm", dialog, area);
     });
 }

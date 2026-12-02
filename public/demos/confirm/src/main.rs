@@ -24,8 +24,8 @@ enum Stage {
 
 #[derive(Clone)]
 enum Msg {
-    Paste,
-    Cancel,
+    Discard,
+    Keep,
     Focus(FocusState),
     MoveDialog(CellOffset),
 }
@@ -35,8 +35,8 @@ fn shortcut(key: KeyEvent) -> Option<Msg> {
         return None;
     }
     match key.code {
-        KeyCode::Char('y' | 'Y') => Some(Msg::Paste),
-        KeyCode::Char('n' | 'N') | KeyCode::Esc => Some(Msg::Cancel),
+        KeyCode::Char('y' | 'Y') => Some(Msg::Discard),
+        KeyCode::Char('n' | 'N') | KeyCode::Esc => Some(Msg::Keep),
         _ => None,
     }
 }
@@ -47,11 +47,13 @@ struct App {
     focus: FocusState,
     dialog_offset: CellOffset,
     ui: Ratcn<FocusState, Msg>,
-    pending: Option<&'static str>,
-    pane: &'static str,
+    confirming: bool,
+    title: &'static str,
 }
 
 impl App {
+    const SAVED_TITLE: &'static str = "Trip notes";
+
     fn new(stage: Stage) -> Self {
         Self {
             stage,
@@ -59,19 +61,18 @@ impl App {
             focus: FocusState::default(),
             dialog_offset: CellOffset::default(),
             ui: Ratcn::new().focus(|focus| focus, Msg::Focus),
-            pending: Some("git status"),
-            pane: "",
+            confirming: true,
+            title: "Summer in Stockholm",
         }
     }
 
     fn update(&mut self, msg: Msg) {
         match msg {
-            Msg::Paste => {
-                if let Some(text) = self.pending.take() {
-                    self.pane = text;
-                }
+            Msg::Discard => {
+                self.title = Self::SAVED_TITLE;
+                self.confirming = false;
             }
-            Msg::Cancel => self.pending = None,
+            Msg::Keep => self.confirming = false,
             Msg::Focus(focus) => self.focus = focus,
             Msg::MoveDialog(offset) => self.dialog_offset = offset,
         }
@@ -80,7 +81,7 @@ impl App {
 
 impl Demo for App {
     fn handle_event(&mut self, event: Event) -> bool {
-        if self.pending.is_none() {
+        if !self.confirming {
             return false;
         }
         if let Event::Key(key) = &event
@@ -104,7 +105,7 @@ impl Demo for App {
     }
 
     fn pointer_shape(&self) -> PointerShape {
-        if self.pending.is_some() {
+        if self.confirming {
             self.ui.pointer_shape()
         } else {
             PointerShape::Default
@@ -120,36 +121,32 @@ impl Demo for App {
             area,
             Style::default().bg(theme.background).fg(theme.foreground),
         );
-        let panel = area.centered(Constraint::Length(38), Constraint::Length(7));
-        let text = match self.pending {
-            None if self.pane.is_empty() => "Paste cancelled.\n\n$ ",
-            None => {
-                Paragraph::new(format!("Pasted into the pane:\n\n$ {}", self.pane))
-                    .render(panel, buf);
-                return;
-            }
-            Some(text) => {
-                match self.stage {
-                    Stage::Manual => self.manual.draw(buf, panel, text),
-                    Stage::Buttons => {
-                        buttons::draw(&mut self.ui, &self.focus, buf, panel, text, theme)
-                    }
-                    Stage::Dialog => dialog::draw(
-                        &mut self.ui,
-                        &self.focus,
-                        buf,
-                        area,
-                        text,
-                        theme,
-                        self.dialog_offset,
-                    ),
-                }
-                return;
-            }
-        };
-        Paragraph::new(text)
-            .wrap(Wrap { trim: false })
-            .render(panel, buf);
+        let panel = area.centered(Constraint::Length(38), Constraint::Length(8));
+        if !self.confirming {
+            let result = if self.title == Self::SAVED_TITLE {
+                "Changes discarded"
+            } else {
+                "Draft kept"
+            };
+            Paragraph::new(format!("{result}\n\nTitle: {}", self.title))
+                .wrap(Wrap { trim: false })
+                .render(panel, buf);
+            return;
+        }
+        let text = format!("Saved: {}\nDraft: {}", Self::SAVED_TITLE, self.title);
+        match self.stage {
+            Stage::Manual => self.manual.draw(buf, panel, &text),
+            Stage::Buttons => buttons::draw(&mut self.ui, &self.focus, buf, panel, &text, theme),
+            Stage::Dialog => dialog::draw(
+                &mut self.ui,
+                &self.focus,
+                buf,
+                area,
+                &text,
+                theme,
+                self.dialog_offset,
+            ),
+        }
     }
 }
 

@@ -13,13 +13,17 @@ pub fn draw(
     text: &str,
     theme: &Theme,
 ) {
-    let [cancel, paste] = layout::paint(buf, panel, text);
+    let [keep, discard] = layout::paint(buf, panel, text);
     ui.render_into(buf, panel, focus, theme, |ctx| {
         ctx.component(
-            "cancel",
-            Button::new("Cancel").secondary().on_press(|| Msg::Cancel),
-            cancel,
+            "keep",
+            Button::new("Keep").secondary().on_press(|| Msg::Keep),
+            keep,
         );
-        ctx.component("paste", Button::new("Paste").on_press(|| Msg::Paste), paste);
+        ctx.component(
+            "discard",
+            Button::new("Discard").on_press(|| Msg::Discard),
+            discard,
+        );
     });
 }
